@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . '/security.php';
-
 $errors = [];
 $success = false;
 $name = trim((string) filter_input(INPUT_POST, 'name'));
+$email = trim((string) filter_input(INPUT_POST, 'email'));
 $rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 5],
 ]);
@@ -16,7 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($name === '' || mb_strlen($name) > 50) {
         $errors[] = 'Isi nama (tidak melebihi 50 aksara).';
     }
-     if (!is_int($rating)) {
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        $errors[] = 'Isi alamat e-mel yang sah.';
+    }
+    if (!is_int($rating)) {
         $errors[] = 'Beri penilaian dari 1 hingga 5.';
     }
     if (!isCorrectCaptcha(trim((string) filter_input(INPUT_POST, 'captcha')))) {
@@ -34,10 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <h1>Maklum Balas Kursus</h1>
 <?php if ($success): ?>
-    <p>Terima kasih, <?= escape($name) ?>. Penilaian anda: <?= $rating ?>.</p>
+    <p>Terima kasih, <?= escape($name) ?> (<?= escape($email) ?>). Penilaian anda: <?= $rating ?>.</p>
 <?php else: ?>
     <?php foreach ($errors as $error): ?>
-    <p style="color: red"><?= escape($error) ?></p>
+        <p style="color: red"><?= escape($error) ?></p>
     <?php endforeach; ?>
     <form method="post">
         <input type="hidden" name="token" value="<?= csrfToken() ?>">
